@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Founder Hub — Banjo Ola H</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap');
+
+  :root {
+    --black: #0A0A0A;
+    --offwhite: #F5F2EC;
+    --gold: #C9963A;
+    --gold-light: #E8B84B;
+    --gold-dim: rgba(201,150,58,0.15);
+    --charcoal: #1A1A1A;
+    --mid: #2E2E2E;
+    --muted: #888;
+    --text: #E8E4DC;
+    --border: rgba(201,150,58,0.25);
+    --radius: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── API Key Banner ── */
+  #api-banner {
+    background: linear-gradient(135deg, #1a1200, #2a1e00);
+    border-bottom: 1px solid var(--gold);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  #api-banner label {
+    font-size: 0.75rem;
+    color: var(--gold-light);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  #api-key-input {
+    flex: 1;
+    min-width: 200px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Inter', monospace;
+    font-size: 0.8rem;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #api-key-input:focus { border-color: var(--gold); }
+  #api-key-input::placeholder { color: #555; }
+  #save-key-btn {
+    background: var(--gold);
+    border: none;
+    border-radius: 8px;
+    color: var(--black);
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 8px 16px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: background 0.2s;
+    white-space: nowrap;
+    font-family: 'Inter', sans-serif;
+  }
+  #save-key-btn:hover { background: var(--gold-light); }
+  .key-status {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .key-status.set { background: rgba(50,180,80,0.15); color: #5ddc7a; border: 1px solid rgba(50,180,80,0.3); }
+  .key-status.unset { background: rgba(220,80,80,0.1); color: #e07070; border: 1px solid rgba(220,80,80,0.2); }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 36px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,10,0.95);
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+  }
+  .logo span { color: var(--offwhite); font-weight: 700; }
+  .tagline {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .status-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--gold-dim);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--gold-light);
+    text-transform: uppercase;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-light); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ── Hero ── */
+  .hero {
+    padding: 52px 36px 40px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 340px; height: 340px;
+    background: radial-gradient(circle, rgba(201,150,58,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.08;
+    color: var(--offwhite);
+    margin-bottom: 16px;
+  }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+  .hero p {
+    max-width: 560px;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  /* ── Tab Nav ── */
+  .tabs {
+    display: flex;
+    padding: 0 36px;
+    border-bottom: 1px solid var(--border);
+    gap: 0;
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 16px 24px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    background: none; border-top: none; border-left: none; border-right: none;
+  }
+  .tab:hover { color: var(--offwhite); }
+  .tab.active {
+    color: var(--gold);
+    border-bottom: 2px solid var(--gold);
+  }
+  .tab-icon { margin-right: 8px; }
+
+  /* ── Panels ── */
+  .panel { display: none; padding: 36px; }
+  .panel.active { display: block; }
+
+  /* ── Specialist Card ── */
+  .specialist-header {
+    display: flex; align-items: flex-start; gap: 20px;
+    margin-bottom: 28px;
+  }
+  .specialist-avatar {
+    width: 56px; height: 56px; border-radius: var(--radius);
+    background: var(--gold-dim);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; flex-shrink: 0;
+  }
+  .specialist-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--offwhite);
+    margin-bottom: 4px;
+  }
+  .specialist-role {
+    font-size: 0.72rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .specialist-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 480px;
+  }
+
+  /* ── Quick Prompts ── */
+  .quick-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .quick-prompts {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 24px;
+  }
+  .qp {
+    padding: 8px 14px;
+    background: var(--mid);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.76rem;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .qp:hover { background: var(--gold-dim); border-color: var(--gold); color: var(--gold-light); }
+
+  /* ── Chat ── */
+  .chat-window {
+    background: var(--charcoal);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    min-height: 320px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 20px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+  .msg {
+    display: flex; gap: 12px; align-items: flex-start;
+    animation: fadeUp 0.3s ease;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .msg-avatar {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.95rem; flex-shrink: 0; margin-top: 2px;
+  }
+  .msg-avatar.ai { background: var(--gold-dim); border: 1px solid var(--border); }
+  .msg-avatar.user { background: var(--mid); border: 1px solid #333; }
+  .msg-bubble {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    line-height: 1.65;
+    max-width: 82%;
+  }
+  .msg.ai .msg-bubble { background: var(--mid); color: var(--text); }
+  .msg.user .msg-bubble { background: var(--gold-dim); color: var(--offwhite); border: 1px solid var(--border); margin-left: auto; }
+  .msg.user { flex-direction: row-reverse; }
+
+  .thinking {
+    display: flex; gap: 5px; padding: 14px 16px;
+    background: var(--mid); border-radius: 10px;
+    width: fit-content;
+  }
+  .thinking span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold);
+    animation: bounce 1.2s infinite;
+  }
+  .thinking span:nth-child(2){animation-delay:0.2s}
+  .thinking span:nth-child(3){animation-delay:0.4s}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+  /* ── Input ── */
+  .chat-input-row {
+    display: flex; gap: 10px; align-items: flex-end;
+  }
+  .chat-input {
+    flex: 1;
+    background: var(--charcoal);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.86rem;
+    padding: 14px 16px;
+    resize: none;
+    min-height: 52px;
+    max-height: 140px;
+    outline: none;
+    transition: border-color 0.2s;
+    line-height: 1.5;
+  }
+  .chat-input:focus { border-color: var(--gold); }
+  .chat-input::placeholder { color: var(--muted); }
+  .send-btn {
+    background: var(--gold);
+    border: none;
+    border-radius: var(--radius);
+    color: var(--black);
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 0 20px;
+    height: 52px;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+  .send-btn:hover { background: var(--gold-light); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── Divider ── */
+  .divider {
+    border: none; border-top: 1px solid var(--border);
+    margin: 32px 0;
+  }
+
+  /* ── Roadmap Panel ── */
+  .roadmap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .roadmap-card {
+    background: var(--charcoal);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .roadmap-card .phase {
+    font-size: 0.65rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .roadmap-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--offwhite);
+    margin-bottom: 10px;
+  }
+  .roadmap-card ul {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .roadmap-card ul li {
+    font-size: 0.78rem;
+    color: var(--muted);
+    display: flex; align-items: flex-start; gap: 8px;
+    line-height: 1.5;
+  }
+  .roadmap-card ul li::before {
+    content: '→';
+    color: var(--gold);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+  /* ── Mobile responsive ── */
+  @media (max-width: 600px) {
+    #api-banner { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 16px; }
+    #api-key-input { min-width: unset; width: 100%; }
+    header { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+    .hero { padding: 28px 16px 22px; }
+    .tabs { padding: 0 4px; }
+    .tab { padding: 12px 10px; font-size: 0.68rem; }
+    .tab-icon { margin-right: 3px; }
+    .panel { padding: 16px; }
+    .chat-window { min-height: 240px; max-height: 320px; }
+    .specialist-header { gap: 12px; flex-wrap: wrap; }
+    .specialist-name { font-size: 1.05rem; }
+    .roadmap-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; padding: 14px 16px; }
+    .qp { font-size: 0.7rem; padding: 6px 10px; }
+    .send-btn { padding: 0 14px; font-size: 0.76rem; }
+    .status-pill { font-size: 0.62rem; padding: 4px 10px; }
+  }
+  @media (max-width: 400px) {
+    .hero h1 { font-size: 1.5rem; }
+    .tab { padding: 10px 8px; font-size: 0.62rem; }
+    .msg-bubble { font-size: 0.8rem; }
+  }
+
+  /* ── Footer ── */
+  footer {
+    padding: 20px 36px;
+    border-top: 1px solid var(--border);
+    font-size: 0.7rem;
+    color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center;
+    letter-spacing: 0.06em;
+  }
+  footer strong { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- ── API Key Banner ── -->
+<div id="api-banner">
+  <label>🔑 Anthropic API Key</label>
+  <input type="password" id="api-key-input" placeholder="sk-ant-api03-xxxxxxxxxxxxxxxx" autocomplete="off"/>
+  <button id="save-key-btn" onclick="saveKey()">Activate Specialists</button>
+  <span class="key-status unset" id="key-status">Key not set</span>
+</div>
+
+<header>
+  <div>
+    <div class="logo">AI Founder <span>Hub</span></div>
+    <div class="tagline">Banjo Ola H · AI Tools Nigeria</div>
+  </div>
+  <div class="status-pill"><div class="dot"></div> 3 Specialists Active</div>
+</header>
+
+<div class="hero">
+  <div class="hero-label">Your Personal Command Center</div>
+  <h1>Three AI Specialists.<br><em>One Mission.</em></h1>
+  <p>A branded workspace with specialists for app building, biomedical engineering authority, and wealth creation — all powered by Claude AI. Each specialist understands your context and goals.</p>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('app', this)"><span class="tab-icon">⚡</span>App Founder</button>
+  <button class="tab" onclick="switchTab('brand', this)"><span class="tab-icon">🧬</span>Brand Builder</button>
+  <button class="tab" onclick="switchTab('wealth', this)"><span class="tab-icon">📈</span>Wealth Architect</button>
+  <button class="tab" onclick="switchTab('roadmap', this)"><span class="tab-icon">🗺</span>90-Day Roadmap</button>
+</div>
+
+<!-- ═══════════════ APP FOUNDER ═══════════════ -->
+<div id="panel-app" class="panel active">
+  <div class="specialist-header">
+    <div class="specialist-avatar">⚡</div>
+    <div>
+      <div class="specialist-role">Specialist I — Product & Tech</div>
+      <div class="specialist-name">Zara the App Architect</div>
+      <div class="specialist-desc">Helps you build, launch, and monetize AI-powered products. Knows your AI Bible Interactive app, Selar integration, and Vercel deployment context.</div>
+    </div>
+  </div>
+
+  <div class="quick-label">Quick prompts</div>
+  <div class="quick-prompts">
+    <button class="qp" onclick="injectPrompt('app', 'What features should I add to The AI Bible Interactive to increase conversions?')">AI Bible feature ideas</button>
+    <button class="qp" onclick="injectPrompt('app', 'How do I structure a premium vs free tier for a Nigerian SaaS audience?')">Freemium strategy</button>
+    <button class="qp" onclick="injectPrompt('app', 'Give me a 30-day plan to get my first 100 paying customers on Selar')">First 100 customers</button>
+    <button class="qp" onclick="injectPrompt('app', 'What AI-powered app could I build next as a biomedical engineer in Nigeria?')">Next product idea</button>
+    <button class="qp" onclick="injectPrompt('app', 'How do I use the Anthropic API to build an AI Q&A feature that feels premium?')">Anthropic API tips</button>
+  </div>
+
+  <div class="chat-window" id="chat-app">
+    <div class="msg ai">
+      <div class="msg-avatar ai">⚡</div>
+      <div class="msg-bubble">Hey Ola — I'm Zara, your app-building specialist. I know you're running <strong>The AI Bible Interactive</strong> with Anthropic API Q&A, Selar payments, and Vercel deployment. What are we shipping today?</div>
+    </div>
+  </div>
+
+  <div class="chat-input-row">
+    <textarea class="chat-input" id="input-app" placeholder="Ask Zara anything about your app, product strategy, or tech stack…" rows="1" onkeydown="handleKey(event,'app')"></textarea>
+    <button class="send-btn" id="btn-app" onclick="sendMessage('app')">Send →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ BRAND BUILDER ═══════════════ -->
+<div id="panel-brand" class="panel">
+  <div class="specialist-header">
+    <div class="specialist-avatar">🧬</div>
+    <div>
+      <div class="specialist-role">Specialist II — Personal Brand & Authority</div>
+      <div class="specialist-name">Nadi the Brand Strategist</div>
+      <div class="specialist-desc">Builds your reputation as Nigeria's leading biomedical-engineer-turned-AI-founder. Creates content, positioning, and a presence that outlasts any single product.</div>
+    </div>
+  </div>
+
+  <div class="quick-label">Quick prompts</div>
+  <div class="quick-prompts">
+    <button class="qp" onclick="injectPrompt('brand', 'Write my LinkedIn bio as a biomedical engineer and AI tools creator in Nigeria')">LinkedIn bio</button>
+    <button class="qp" onclick="injectPrompt('brand', 'What content should I post weekly to build authority as a biomedical engineer who also does AI?')">Content calendar</button>
+    <button class="qp" onclick="injectPrompt('brand', 'How do I position Banjo Ola H as a brand — what is my unique angle in the Nigerian market?')">Brand positioning</button>
+    <button class="qp" onclick="injectPrompt('brand', 'Write a Twitter/X thread that showcases my expertise in both biomedical engineering and AI tools')">Authority thread</button>
+    <button class="qp" onclick="injectPrompt('brand', 'What speaking, media, or partnership opportunities should I target as a Nigerian AI educator?')">Visibility strategy</button>
+  </div>
+
+  <div class="chat-window" id="chat-brand">
+    <div class="msg ai">
+      <div class="msg-avatar ai">🧬</div>
+      <div class="msg-bubble">Hello Ola — I'm Nadi, your brand architect. The intersection of <strong>biomedical engineering + AI education in Nigeria</strong> is a genuinely rare lane. Let's own it. What aspect of your brand are we building today?</div>
+    </div>
+  </div>
+
+  <div class="chat-input-row">
+    <textarea class="chat-input" id="input-brand" placeholder="Ask Nadi about content, positioning, personal brand, visibility…" rows="1" onkeydown="handleKey(event,'brand')"></textarea>
+    <button class="send-btn" id="btn-brand" onclick="sendMessage('brand')">Send →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ WEALTH ARCHITECT ═══════════════ -->
+<div id="panel-wealth" class="panel">
+  <div class="specialist-header">
+    <div class="specialist-avatar">📈</div>
+    <div>
+      <div class="specialist-role">Specialist III — Revenue & Business Growth</div>
+      <div class="specialist-name">Rex the Revenue Strategist</div>
+      <div class="specialist-desc">Maps out the revenue streams, pricing, business models, and scaling plays that move you from first naira earned to multimillionaire. Focused on digital products and the Nigerian market.</div>
+    </div>
+  </div>
+
+  <div class="quick-label">Quick prompts</div>
+  <div class="quick-prompts">
+    <button class="qp" onclick="injectPrompt('wealth', 'What are 5 realistic revenue streams I can build as a biomedical engineer with AI skills in Nigeria?')">Revenue streams</button>
+    <button class="qp" onclick="injectPrompt('wealth', 'How do I price my AI Bible ebook and app to maximize revenue from the Nigerian market?')">Pricing strategy</button>
+    <button class="qp" onclick="injectPrompt('wealth', 'What is a realistic 12-month revenue roadmap for AI Tools Nigeria?')">12-month plan</button>
+    <button class="qp" onclick="injectPrompt('wealth', 'How do I build a digital product business that generates passive income in Nigeria?')">Passive income model</button>
+    <button class="qp" onclick="injectPrompt('wealth', 'What global markets can I sell my AI education products to beyond Nigeria?')">Global expansion</button>
+  </div>
+
+  <div class="chat-window" id="chat-wealth">
+    <div class="msg ai">
+      <div class="msg-avatar ai">📈</div>
+      <div class="msg-bubble">What's up Ola — I'm Rex. Becoming a multimillionaire from <strong>digital products + biomedical expertise + AI</strong> in Africa is absolutely viable. We need to stack the right revenue layers. What are we building out today?</div>
+    </div>
+  </div>
+
+  <div class="chat-input-row">
+    <textarea class="chat-input" id="input-wealth" placeholder="Ask Rex about revenue, pricing, business models, scaling…" rows="1" onkeydown="handleKey(event,'wealth')"></textarea>
+    <button class="send-btn" id="btn-wealth" onclick="sendMessage('wealth')">Send →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ ROADMAP ═══════════════ -->
+<div id="panel-roadmap" class="panel">
+  <div class="specialist-header">
+    <div class="specialist-avatar">🗺</div>
+    <div>
+      <div class="specialist-role">Master Plan</div>
+      <div class="specialist-name">Your 90-Day Domination Roadmap</div>
+      <div class="specialist-desc">Three parallel tracks — Product, Brand, and Revenue — running simultaneously to compound your growth.</div>
+    </div>
+  </div>
+
+  <div class="roadmap-grid">
+    <div class="roadmap-card">
+      <div class="phase">Month 1 — Foundation</div>
+      <h3>Ship & Signal</h3>
+      <ul>
+        <li>Replace all Selar placeholders with live product URLs in AI Bible Interactive</li>
+        <li>Launch publicly — share the URL on Twitter/X, LinkedIn, WhatsApp</li>
+        <li>Write your founding story as Banjo Ola H — why AI + biomedical?</li>
+        <li>Set up a simple email list (ConvertKit free or Beehiiv)</li>
+        <li>Post 3× per week: 1 AI tip, 1 biomedical insight, 1 personal story</li>
+      </ul>
+    </div>
+    <div class="roadmap-card">
+      <div class="phase">Month 2 — Traction</div>
+      <h3>Monetize & Grow</h3>
+      <ul>
+        <li>First paid customers — target 20 sales via direct outreach + posts</li>
+        <li>Launch a free lead magnet (mini AI guide) to build your email list</li>
+        <li>Record a 5-min Loom or reel showing the AI Bible app in action</li>
+        <li>Submit a guest post or podcast pitch to a Nigerian tech platform</li>
+        <li>Identify your next digital product (course, template pack, or cohort)</li>
+      </ul>
+    </div>
+    <div class="roadmap-card">
+      <div class="phase">Month 3 — Scale</div>
+      <h3>Compound & Brand</h3>
+      <ul>
+        <li>Launch second product or premium tier on Selar</li>
+        <li>Run a small paid campaign (Twitter or Instagram) targeting professionals</li>
+        <li>Apply to speak at a Nigerian tech, health, or innovation event</li>
+        <li>Build a simple affiliate/referral system for AI Bible</li>
+        <li>Document and publish your revenue milestone — authority proof</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <div class="quick-label">Get a custom roadmap from any specialist</div>
+  <div class="quick-prompts">
+    <button class="qp" onclick="switchTab('app', document.querySelector('.tab')); injectPrompt('app', 'Give me a detailed 30-day product launch plan for The AI Bible Interactive')">30-day launch plan</button>
+    <button class="qp" onclick="switchTab('brand', document.querySelectorAll('.tab')[1]); injectPrompt('brand', 'Build me a 90-day content calendar for establishing my brand as Banjo Ola H')">90-day content calendar</button>
+    <button class="qp" onclick="switchTab('wealth', document.querySelectorAll('.tab')[2]); injectPrompt('wealth', 'Map out the revenue milestones I need to hit to reach my first ₦10 million with AI Tools Nigeria')">₦10M revenue map</button>
+  </div>
+</div>
+
+<footer>
+  <div>Powered by <strong>Claude AI (Anthropic)</strong> · Built for Banjo Ola H</div>
+  <div>AI Tools Nigeria · 2026</div>
+</footer>
+
+<script>
+  // ── API Key state ──
+  let API_KEY = '';
+
+  function saveKey() {
+    const val = document.getElementById('api-key-input').value.trim();
+    if (!val || !val.startsWith('sk-ant-')) {
+      alert('Please enter a valid Anthropic API key (starts with sk-ant-)');
+      return;
+    }
+    API_KEY = val;
+    document.getElementById('key-status').textContent = '✓ Active';
+    document.getElementById('key-status').className = 'key-status set';
+    document.getElementById('api-key-input').value = '•'.repeat(24);
+    document.getElementById('save-key-btn').textContent = '✓ Key Saved';
+    document.getElementById('save-key-btn').style.background = '#5ddc7a';
+  }
+
+  // ── System prompts per specialist ──
+  const SYSTEMS = {
+    app: `You are Zara, an expert AI app-building specialist working with Ola (full name Banjo Ola H), a biomedical engineer and founder of AI Tools Nigeria based in Nigeria. He is actively building and launching "The AI Bible Interactive" — a web app version of his ebook, built as a self-contained HTML/CSS/JS file featuring: AI Q&A powered by the Anthropic API (claude-sonnet-4-6), free and premium chapter tiers, Selar payment integration (Nigerian digital product platform), and a pricing page. The app is deployed on Vercel with DNS via Whogohost. His brand identity uses Playfair Display + Lora typography with a Sacred Algorithm aesthetic (warm charcoal, gold accents). He also has a biomedical engineering portfolio deployed on Vercel. Help him build, launch, monetize, and grow his AI products. Be direct, practical, and Nigeria-context-aware. Focus on what he can execute today, not theory.`,
+    brand: `You are Nadi, an expert personal brand strategist working with Ola (full name Banjo Ola H), a biomedical engineer, digital product creator, and founder of AI Tools Nigeria based in Nigeria. He authors educational AI content targeting Nigerian professionals. His unique positioning is at the rare intersection of biomedical engineering credibility + AI tools education. He has published "The AI Bible" ebook (standard and premium editions) and is building The AI Bible Interactive web app. His goal is to become a recognized, branded authority — both in Nigeria and globally. Help him build content, positioning, a distinctive voice, and a visibility strategy. Be direct, specific, and action-oriented.`,
+    wealth: `You are Rex, an expert revenue and business growth strategist working with Ola (full name Banjo Ola H), a biomedical engineer and founder of AI Tools Nigeria based in Nigeria. He has digital products (The AI Bible ebook and interactive app), sells via Selar, and his brand is AI Tools Nigeria. His stated goal is to become a multimillionaire through digital products, AI education, and his professional expertise. Help him build realistic, stackable revenue streams suited to the Nigerian market and his skills. Be direct, specific, ambitious but grounded, and give him frameworks and next actions he can start immediately. Never give vague advice — always give concrete numbers, channels, and steps.`
+  };
+
+  const histories = { app: [], brand: [], wealth: [] };
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  function injectPrompt(tab, text) {
+    const allTabs = document.querySelectorAll('.tab');
+    const tabIndex = { app: 0, brand: 1, wealth: 2, roadmap: 3 };
+    switchTab(tab, allTabs[tabIndex[tab]]);
+    const input = document.getElementById('input-' + tab);
+    if (input) {
+      input.value = text;
+      input.focus();
+      setTimeout(() => sendMessage(tab), 80);
+    }
+  }
+
+  function handleKey(e, tab) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage(tab);
+    }
+  }
+
+  function appendMsg(chatId, role, text) {
+    const chat = document.getElementById('chat-' + chatId);
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    const icons = { app: '⚡', brand: '🧬', wealth: '📈' };
+    const icon = role === 'ai' ? icons[chatId] : '🙂';
+    div.innerHTML = `<div class="msg-avatar ${role}">${icon}</div><div class="msg-bubble">${text.replace(/\n/g,'<br/>')}</div>`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function showThinking(chatId) {
+    const chat = document.getElementById('chat-' + chatId);
+    const div = document.createElement('div');
+    div.className = 'msg ai';
+    div.id = 'thinking-' + chatId;
+    div.innerHTML = `<div class="msg-avatar ai">${{app:'⚡',brand:'🧬',wealth:'📈'}[chatId]}</div><div class="thinking"><span></span><span></span><span></span></div>`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function removeThinking(chatId) {
+    const el = document.getElementById('thinking-' + chatId);
+    if (el) el.remove();
+  }
+
+  async function sendMessage(tab) {
+    if (!API_KEY) {
+      appendMsg(tab, 'ai', '⚠️ Please enter your Anthropic API key in the gold banner at the top of the page, then click "Activate Specialists".');
+      return;
+    }
+    const input = document.getElementById('input-' + tab);
+    const btn = document.getElementById('btn-' + tab);
+    const text = input.value.trim();
+    if (!text) return;
+
+    appendMsg(tab, 'user', text);
+    histories[tab].push({ role: 'user', content: text });
+    input.value = '';
+    btn.disabled = true;
+    showThinking(tab);
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': API_KEY,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 1000,
+          system: SYSTEMS[tab],
+          messages: histories[tab]
+        })
+      });
+
+      const data = await response.json();
+      removeThinking(tab);
+
+      if (!response.ok) {
+        const errMsg = data?.error?.message || `API error ${response.status}`;
+        appendMsg(tab, 'ai', `⚠️ API Error: ${errMsg}\n\nCheck that your API key is correct and has credits available.`);
+        return;
+      }
+
+      const reply = data?.content?.[0]?.text || 'No response received. Please try again.';
+      appendMsg(tab, 'ai', reply);
+      histories[tab].push({ role: 'assistant', content: reply });
+    } catch (err) {
+      removeThinking(tab);
+      appendMsg(tab, 'ai', '⚠️ Could not reach the Anthropic API.\n\nThis app must be opened via a web server (http://), not a local file (file://). Quick fix:\n\n1. Open your terminal in the folder where this file is saved\n2. Run: npx serve .\n3. Open http://localhost:3000 in your browser');
+    } finally {
+      btn.disabled = false;
+      input.focus();
+    }
+  }
+</script>
+</body>
+</html>
